@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>1v1.LOL</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/n-101-1/1@main/style.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/style.css">
     <style>
       html,
       body,
@@ -30,21 +30,48 @@
         position: relative;
         background: #000;
       }
+
+      #gameError {
+        display: none;
+        position: fixed;
+        inset: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        color: #fff;
+        background: #000;
+        font: 16px/1.5 sans-serif;
+        text-align: center;
+        white-space: pre-wrap;
+        z-index: 1;
+      }
     </style>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/UnityProgress.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/2.7.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/UnityProgress.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/2.7.js"></script>
     <script>
       var gameInstance;
 
+      function showGameError(error) {
+        console.error("Unity game failed to load:", error);
+        var errorElement = document.getElementById("gameError");
+        errorElement.textContent = "The game failed to load. Check the browser console for details.\n" + String(error);
+        errorElement.style.display = "flex";
+      }
+
       window.addEventListener("load", function () {
-        gameInstance = UnityLoader.instantiate("gameContainer", "https://cdn.jsdelivr.net/gh/n-101-1/1@main/2.7.json", {
-          onProgress: UnityProgress,
-          Module: {
-            onRuntimeInitialized: function () {
-              UnityProgress(gameInstance, 1);
+        try {
+          gameInstance = UnityLoader.instantiate("gameContainer", "https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/2.7.json", {
+            onProgress: UnityProgress,
+            onerror: showGameError,
+            Module: {
+              onRuntimeInitialized: function () {
+                UnityProgress(gameInstance, 1);
+              },
             },
-          },
-        });
+          });
+        } catch (error) {
+          showGameError(error);
+        }
       });
     </script>
   </head>
@@ -52,13 +79,14 @@
     <div class="webgl-content">
       <div id="gameContainer"></div>
     </div>
+    <div id="gameError" role="alert"></div>
 
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-auth.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase-firestore.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firebase.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1login.js?v=2"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@main/1firestore.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-app.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-auth.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-firestore.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1login.js?v=2"></script>
+    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firestore.js"></script>
     <script>
       initializeFireBase();
 
