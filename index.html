@@ -163,7 +163,15 @@
     <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1login.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firestore.js"></script>
     <script>
-      initializeFireBase();
+      if (typeof initializeFireBase === "function") {
+        try {
+          initializeFireBase();
+        } catch (error) {
+          console.warn("Firebase is unavailable; continuing without login features.", error);
+        }
+      } else {
+        console.warn("Firebase initialization script did not load; continuing without login features.");
+      }
 
       function showAds() {
         console.log("show ads");
