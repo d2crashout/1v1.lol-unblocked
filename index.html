@@ -80,7 +80,7 @@
 
       function startGame() {
         try {
-          gameInstance = UnityLoader.instantiate("gameContainer", "https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/2.7.json", {
+          gameInstance = UnityLoader.instantiate("gameContainer", "./2.7.json", {
             onProgress: UnityProgress,
             onerror: showGameError,
             Module: {
