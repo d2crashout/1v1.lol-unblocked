@@ -1,0 +1,71 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out site
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check out Unity build
+        uses: actions/checkout@v4
+        with:
+          repository: n-101-1/1
+          ref: af28b6e4c6ac08827a3404d33defd626cd236f74
+          path: unity-build
+          persist-credentials: false
+
+      - name: Assemble Pages site
+        run: |
+          mkdir -p public
+          cp index.html 2.7.json public/
+          for file in \
+            UnityProgress.js \
+            2.7.js \
+            style.css \
+            1firebase-app.js \
+            1firebase-auth.js \
+            1firebase-firestore.js \
+            1firebase.js \
+            1login.js \
+            1firestore.js \
+            2.7.data.unityweb \
+            2.7.wasm.code.unityweb \
+            2.7.wasm.framework.unityweb \
+            progressEmpty.Dark.png \
+            progressFull.Dark.png \
+            progressLogo.Dark.png; do
+            cp "unity-build/$file" public/
+          done
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
