@@ -46,19 +46,40 @@
         z-index: 1;
       }
     </style>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/UnityProgress.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/2.7.js"></script>
     <script>
       var gameInstance;
 
       function showGameError(error) {
         console.error("Unity game failed to load:", error);
         var errorElement = document.getElementById("gameError");
-        errorElement.textContent = "The game failed to load. Check the browser console for details.\n" + String(error);
+        errorElement.textContent = "The game failed to load. Check your connection or try another browser.\n" + String(error);
         errorElement.style.display = "flex";
       }
 
-      window.addEventListener("load", function () {
+      function loadUnityScript(file, onload) {
+        var script = document.createElement("script");
+        var version = "af28b6e4c6ac08827a3404d33defd626cd236f74";
+        var path = "https://n-101-1.github.io/1/" + file;
+        var sources = [
+          "https://cdn.jsdelivr.net/gh/n-101-1/1@" + version + "/" + file,
+          "https://raw.githubusercontent.com/n-101-1/1/" + version + "/" + file,
+        ];
+        var sourceIndex = 0;
+
+        script.onload = onload;
+        script.onerror = function () {
+          sourceIndex += 1;
+          if (sourceIndex < sources.length) {
+            script.src = sources[sourceIndex];
+          } else {
+            showGameError("Could not download " + file + " from the available sources.");
+          }
+        };
+        script.src = sources[sourceIndex];
+        document.head.appendChild(script);
+      }
+
+      function startGame() {
         try {
           gameInstance = UnityLoader.instantiate("gameContainer", "https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/2.7.json", {
             onProgress: UnityProgress,
@@ -72,6 +93,12 @@
         } catch (error) {
           showGameError(error);
         }
+      }
+
+      window.addEventListener("load", function () {
+        loadUnityScript("UnityProgress.js", function () {
+          loadUnityScript("2.7.js", startGame);
+        });
       });
     </script>
   </head>
