@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>1v1.LOL</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/style.css">
+    <link rel="stylesheet" href="./style.css">
     <style>
       html,
       body,
@@ -59,6 +59,8 @@
         z-index: 2;
       }
     </style>
+    <script src="./UnityProgress.js"></script>
+    <script src="./2.7.js"></script>
     <script>
       var gameInstance;
       var gameReady = false;
@@ -74,30 +76,6 @@
         var errorElement = document.getElementById("gameError");
         errorElement.textContent = "The game could not start:\n" + message;
         errorElement.style.display = "flex";
-      }
-
-      function loadUnityScript(file, onload) {
-        var script = document.createElement("script");
-        var version = "af28b6e4c6ac08827a3404d33defd626cd236f74";
-        var sources = [
-          "https://cdn.jsdelivr.net/gh/n-101-1/1@" + version + "/" + file,
-          "https://raw.githack.com/n-101-1/1/" + version + "/" + file,
-        ];
-        var sourceIndex = 0;
-
-        setLoadingStatus("Loading " + file + "...");
-        script.onload = onload;
-        script.onerror = function () {
-          sourceIndex += 1;
-          if (sourceIndex < sources.length) {
-            setLoadingStatus("Retrying " + file + " from another source...");
-            script.src = sources[sourceIndex];
-          } else {
-            showGameError("Could not download " + file + " from the available sources.");
-          }
-        };
-        script.src = sources[sourceIndex];
-        document.head.appendChild(script);
       }
 
       function startGame() {
@@ -142,11 +120,7 @@
         if (!gameReady) showGameError(event.reason || "An unexpected loading error occurred.");
       });
 
-      window.addEventListener("load", function () {
-        loadUnityScript("UnityProgress.js", function () {
-          loadUnityScript("2.7.js", startGame);
-        });
-      });
+      window.addEventListener("load", startGame);
     </script>
   </head>
   <body>
@@ -156,12 +130,12 @@
     <div id="loadingStatus" role="status">Preparing game...</div>
     <div id="gameError" role="alert"></div>
 
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-app.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-auth.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-firestore.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1login.js?v=2"></script>
-    <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firestore.js"></script>
+    <script src="./1firebase-app.js"></script>
+    <script src="./1firebase-auth.js"></script>
+    <script src="./1firebase-firestore.js"></script>
+    <script src="./1firebase.js"></script>
+    <script src="./1login.js"></script>
+    <script src="./1firestore.js"></script>
     <script>
       if (typeof initializeFireBase === "function") {
         try {
