@@ -31,6 +31,19 @@
         background: #000;
       }
 
+      #loadingStatus {
+        position: fixed;
+        left: 50%;
+        bottom: 24px;
+        transform: translateX(-50%);
+        max-width: calc(100% - 32px);
+        color: #fff;
+        background: #000;
+        font: 14px/1.5 sans-serif;
+        text-align: center;
+        z-index: 1;
+      }
+
       #gameError {
         display: none;
         position: fixed;
@@ -43,16 +56,23 @@
         font: 16px/1.5 sans-serif;
         text-align: center;
         white-space: pre-wrap;
-        z-index: 1;
+        z-index: 2;
       }
     </style>
     <script>
       var gameInstance;
+      var gameReady = false;
+
+      function setLoadingStatus(message) {
+        var status = document.getElementById("loadingStatus");
+        if (status) status.textContent = message;
+      }
 
       function showGameError(error) {
+        var message = String(error && error.message ? error.message : error);
         console.error("Unity game failed to load:", error);
         var errorElement = document.getElementById("gameError");
-        errorElement.textContent = "The game failed to load. Check your connection or try another browser.\n" + String(error);
+        errorElement.textContent = "The game could not start:\n" + message;
         errorElement.style.display = "flex";
       }
 
@@ -65,10 +85,12 @@
         ];
         var sourceIndex = 0;
 
+        setLoadingStatus("Loading " + file + "...");
         script.onload = onload;
         script.onerror = function () {
           sourceIndex += 1;
           if (sourceIndex < sources.length) {
+            setLoadingStatus("Retrying " + file + " from another source...");
             script.src = sources[sourceIndex];
           } else {
             showGameError("Could not download " + file + " from the available sources.");
@@ -80,12 +102,30 @@
 
       function startGame() {
         try {
+          setLoadingStatus("Starting Unity...");
           gameInstance = UnityLoader.instantiate("gameContainer", "./2.7.json", {
-            onProgress: UnityProgress,
+            onProgress: function (instance, progress) {
+              UnityProgress(instance, progress);
+              if (!gameReady) {
+                setLoadingStatus(progress < 1
+                  ? "Loading game: " + Math.round(progress * 100) + "%"
+                  : "Starting game...");
+              }
+            },
             onerror: showGameError,
             Module: {
+              printErr: function (message) {
+                console.error(message);
+                if (!gameReady) showGameError(message);
+              },
+              onAbort: function (reason) {
+                showGameError("Unity stopped: " + reason);
+                throw reason;
+              },
               onRuntimeInitialized: function () {
+                gameReady = true;
                 UnityProgress(gameInstance, 1);
+                setLoadingStatus("");
               },
             },
           });
@@ -93,6 +133,14 @@
           showGameError(error);
         }
       }
+
+      window.addEventListener("error", function (event) {
+        if (!gameReady && event.message) showGameError(event.message);
+      });
+
+      window.addEventListener("unhandledrejection", function (event) {
+        if (!gameReady) showGameError(event.reason || "An unexpected loading error occurred.");
+      });
 
       window.addEventListener("load", function () {
         loadUnityScript("UnityProgress.js", function () {
@@ -105,6 +153,7 @@
     <div class="webgl-content">
       <div id="gameContainer"></div>
     </div>
+    <div id="loadingStatus" role="status">Preparing game...</div>
     <div id="gameError" role="alert"></div>
 
     <script src="https://cdn.jsdelivr.net/gh/n-101-1/1@af28b6e4c6ac08827a3404d33defd626cd236f74/1firebase-app.js"></script>
